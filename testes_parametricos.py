@@ -129,3 +129,84 @@ stats.ttest_1samp(gerando,10, alternative='less')
 
 
 # %%
+
+
+# TESTE t PARA DUAS AMOSTRAS INDEPENDENTES
+
+
+mc = pd.read_excel("dados/mc_donalds.xlsx")
+mc
+
+# VERIFICANDO A NORMALIDADE DAS AMOSTRAS
+
+peso_FL = stats.shapiro(mc["peso"][mc['local']=='FL'])
+peso_JK = stats.shapiro(mc["peso"][mc['local']=='JK'])
+
+print(f'P-valor FL: {peso_FL.pvalue}')
+print(f'P-valor JK: {peso_JK.pvalue}')
+
+
+# %%
+# VERIFICANDO A HOMOGENEIDADE DAS VARIÂNCIAS
+stat = stats.levene(mc["peso"][mc['local']=='FL'] , mc["peso"][mc['local']=='JK'])
+stat
+
+
+
+
+
+
+
+
+# %%
+
+# TESTE DE WELCH
+stats.ttest_ind(mc["peso"][mc['local']=='FL'], mc["peso"][mc['local']=='JK'], equal_var=False)
+
+
+
+# %%
+# Vamos verificar as médias?
+jk=mc["peso"][mc['local']=='JK'].mean()
+fl=mc["peso"][mc['local']=='FL'].mean()
+print(jk,fl)
+
+# %%
+
+
+# ANOVA - 1 FATOR
+# Importando o arquivo
+anova1 = pd.read_excel("dados/ANOVA_1fator.xlsx")
+anova1
+
+# %%
+
+
+gasto_jovem = anova1[anova1['Perfil_idade'] == 'Jovem']['Gasto']
+gasto_adulto = anova1[anova1['Perfil_idade'] == 'Adulto']['Gasto']
+gasto_idoso = anova1[anova1['Perfil_idade'] == 'Idoso']['Gasto']
+
+shapiro_jovem = stats.shapiro(gasto_jovem)
+shapiro_adulto = stats.shapiro(gasto_adulto)
+shapiro_idoso = stats.shapiro(gasto_idoso)
+
+
+print(f'P-valor Jovem: {shapiro_jovem.pvalue}')
+print(f'P-valor Adulto: {shapiro_adulto.pvalue}')
+print(f'P-valor Idoso: {shapiro_idoso.pvalue}')
+
+
+# %% 
+
+
+# Para fazer o teste anovo, apenas:
+# H0: mu_A = mu_B = mu_C = mu_D
+# H1: pelo menos um é diferente
+stats.f_oneway(anova1["Gasto"][anova1["Perfil_idade"]=="Jovem"], 
+               anova1["Gasto"][anova1["Perfil_idade"]=="Adulto"], 
+               anova1["Gasto"][anova1["Perfil_idade"]=="Idoso"])
+
+
+
+
+# %%
