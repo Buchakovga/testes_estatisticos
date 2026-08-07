@@ -1,0 +1,131 @@
+
+# %%
+
+import scipy.stats as stats
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import statsmodels as statsmodels
+from scipy.stats import chi2_contingency, shapiro
+from statsmodels.stats.contingency_tables import mcnemar
+from statsmodels.formula.api import ols
+from statsmodels.stats.anova import anova_lm
+
+
+# %%
+
+
+# criando o objeto x que é nossa variável aleatória gerada conforme uma distribuição normal com 1 mil obervações
+x = np.random.normal(size=1000) 
+x
+
+# %% 
+
+# criando um objetivo novo W que é uma variável aleatória gerada pela distribuição uniforme com 2 mil e 300 obervações
+W =  np.random.uniform(size=2300)
+W
+
+
+# %%
+
+# como o n é maior que 30, pode optar pelo teste KS
+# H0: amostra provém de uma população normal
+# H1: amostra nao provém de uma população normal
+
+res = stats.kstest(x, 'norm')
+stat = res.statistic.item()
+pval = res.pvalue.item()
+
+
+# %%
+
+res_shapiro = stats.shapiro(x)
+pval_shapiro = res_shapiro.pvalue
+
+
+
+print(f'Teste de Normalidade - P-valor:  {pval}')
+print(f'P-valor (Shapiro): {pval_shapiro}')
+
+# %%
+
+
+# é sempre interessante aproveitar e dar uma olhadinha também a fim de observar a normalidade (neste caso bem visível):
+plt.hist(x)
+
+# %%
+
+# TESTE DE HOMOGENEIDADE DA VARIANCIA
+
+pesos = pd.read_excel("dados/vacas.xlsx")
+pesos
+# %%
+
+
+# MÉDIAS DAS JOVENS
+VacaJovem = pesos[pesos['faixa'] == 'jovem']['peso']
+VacaJovem
+plt.hist(VacaJovem)
+estatistica, p_valor_joven = shapiro(VacaJovem)
+
+
+
+# %%
+
+# MÉDIAS DAS ADULTAS
+VacaAdulta = pesos[pesos['faixa'] == 'adulto']['peso']
+VacaAdulta
+plt.hist(VacaAdulta)
+estatistica, p_valor_adulto = shapiro(VacaAdulta)
+
+
+
+
+# %%
+
+# VERIFICAR A NORMALIDADE DAS AMOSTRAS
+print(f"p-value: {p_valor_joven}")
+print(f"p-value: {p_valor_adulto}")
+
+
+
+# %%
+
+
+stats.levene(VacaJovem,VacaAdulta)
+# trazendo algo visual para confortar:
+sns.boxplot(x=pesos["faixa"], y=pesos["peso"], palette="Set2")
+
+
+
+# %%
+
+
+# TESTE t PARA UMA AMOSTRA
+
+gerando = np.random.normal(18, 4, size=1000) 
+gerando
+media = gerando.mean() 
+desvio = gerando.std()
+print(f'Média: {media}, Desvio Padrão: {desvio}')
+
+
+# %% 
+
+# H0: mi = 10
+# H1: mi != 10
+
+stats.ttest_1samp(gerando,10)
+
+
+# %%
+
+
+# H0: mi = 10
+# H1: mi < 10
+
+stats.ttest_1samp(gerando,10, alternative='less') 
+
+
+# %%
